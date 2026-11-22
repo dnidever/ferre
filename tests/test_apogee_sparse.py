@@ -1,5 +1,5 @@
 """Fit the packaged real APOGEE sparse example, using only the standard library."""
-from importlib.resources import files
+import ferre
 import json
 import math
 import os
@@ -12,7 +12,8 @@ import tempfile
 def main():
     executable = os.environ.get('FERRE_TEST_EXECUTABLE', 'ferre')
     override = os.environ.get('FERRE_SPARSE_GRID_DIR')
-    source = Path(override) if override else files('ferre').joinpath('data/apogee-sparse')
+    # Native wheels are unpacked on disk; avoid resources.files (Python 3.9+).
+    source = Path(override) if override else Path(ferre.__file__).parent / 'data' / 'apogee-sparse'
     stem = 'apogee-dr17-mgiant-sparse'
     with tempfile.TemporaryDirectory() as temporary:
         work = Path(temporary)
