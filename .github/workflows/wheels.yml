@@ -70,18 +70,24 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - runner: ubuntu-22.04
+            artifact: wheels-linux-x86_64
+            python: '3.8'
           - runner: ubuntu-24.04
             artifact: wheels-linux-x86_64
+            python: '3.11'
           - runner: macos-15-intel
             artifact: wheels-macos-x86_64
+            python: '3.11'
           - runner: macos-15
             artifact: wheels-macos-arm64
+            python: '3.11'
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: ${{ matrix.python }}
       - uses: actions/download-artifact@v4
         with:
           name: ${{ matrix.artifact }}
@@ -107,3 +113,25 @@ jobs:
           python "$GITHUB_WORKSPACE/tests/test_apogee_sparse.py"
           python -m pip install numpy f90nml
           python "$GITHUB_WORKSPACE/tests/test_quantized.py" -v
+
+  python38-source:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.8'
+      - name: Install GNU Fortran
+        run: sudo apt-get update && sudo apt-get install -y gfortran
+      - name: Build and install from source with Python 3.8
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip wheel --no-deps . -w wheelhouse
+          python -m pip install --no-deps wheelhouse/*.whl
+          python tests/test_build_support.py
+      - name: Test source-built tools outside the checkout
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP"
+          python "$GITHUB_WORKSPACE/tests/test_install.py"
+          python "$GITHUB_WORKSPACE/tests/test_sparse.py" -v
