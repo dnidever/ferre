@@ -18,7 +18,7 @@ The Build and test FERRE wheels GitHub Actions workflow produces wheels
 for Linux x86-64 and macOS 13 or newer on Intel and Apple Silicon. Download and unpack
 the artifact for your platform from a successful run, then install its wheel::
 
-    python -m pip install /path/to/ferre-1.0.4-py3-none-PLATFORM.whl
+    python -m pip install /path/to/ferre-1.1.1-py3-none-PLATFORM.whl
 
 The installed package provides ferre and ascii2bin commands and includes
 the required Fortran and OpenMP runtime libraries. Run FERRE in a directory
@@ -51,7 +51,12 @@ The build accepts FC, FFLAGS, and LDFLAGS. For example::
 The existing ferre.ferre scientific module retains its separate scientific
 dependencies. The base installation provides the command-line tools and
 get_executable using only the Python standard library. Wheels are specific
-to their operating system and architecture and support Python 3.9 or later.
+to their operating system and architecture and support Python 3.8 or later.
+
+
+Version 1.1.1 lowers the Python requirement to 3.8. The wheel installation,
+command-line tools, sparse/PCA grids, and optional quantization converter are
+tested on Python 3.8 as well as 3.11. The Fortran executable is unchanged.
 
 
 Sparse grids with uneven spacing
