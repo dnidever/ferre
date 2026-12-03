@@ -102,6 +102,15 @@ farther away; those requests return NaN flux in pure interpolation mode and a
 fit penalty during optimization, like a missing corner in the other modes.
 A request exactly at a node returns that node's stored spectrum.
 
+Interpolating log flux
+----------------------
+
+RBF interpolation of ln F (as in the Python ASPCAP RBF model) is often more
+accurate than interpolating the flux. FERRE gives zero weight to observed
+values <= 0, so store ln F + c with a constant c that makes every value
+positive (for example c = 2), and fit ln(obs) + c with errors err/obs. With
+RBF_DEGREE >= 0 the constant is absorbed exactly by the polynomial tail.
+
 Uncertainties
 -------------
 
