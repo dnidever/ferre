@@ -164,6 +164,19 @@ integer			:: inter = 1		!type of param. interpolation [0/4]
 						! 2   -> quadratic Bezier interp.
 						! 3   -> cubic Bezier interpolation
 						! 4   -> cubic splines
+						! 5   -> radial basis functions (NODEFILE grids)
+!radial basis function (RBF) interpolation, used when inter=5
+character(len=24)	:: rbf_kernel = 'cubic' !linear, thin_plate, cubic, quintic,
+						!multiquadric, inverse_multiquadric,
+						!inverse_quadratic, gaussian
+real(dp)		:: rbf_epsilon = 1.0_dp	!shape parameter (scales coordinates)
+real(dp)		:: rbf_smooth = 0.0_dp	!smoothing added to the kernel diagonal
+integer			:: rbf_degree = 1	!degree of the polynomial tail (-1 = none, 0, 1, 2)
+integer			:: rbf_neighbors = 0	!0 -> global RBF over all nodes
+						!>0 -> local RBF over the k nearest nodes
+real(dp)		:: rbf_scale(maxndim) = 1.0_dp !weights of the normalized axes
+real(dp)		:: rbf_maxdist = 0.0_dp	!>0 rejects requests whose nearest node is
+						!farther than this (scaled normalized units)
 integer			:: mono = 0		!force monotonic interpolation
 					        !avoiding creation of extrema
 						!when using inter=3

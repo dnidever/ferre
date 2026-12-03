@@ -95,6 +95,8 @@ INTER retains its existing meanings:
 * 3 performs cubic Bezier interpolation with four coordinates, retaining the
   quadratic boundary treatment.
 * 4 performs local natural cubic-spline interpolation with four coordinates.
+* 5 performs radial basis function interpolation over all stored nodes,
+  which need not share axis values. See rbf-interpolation.rst.
 
 Bezier derivative estimates use actual coordinate separations. Sparse uniform
 grids agree with the corresponding regular-grid interpolation. Each

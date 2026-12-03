@@ -6,7 +6,7 @@ use quantized_grid, only: quantized_active, quantized_spectrum
 use booklib, only: spline_fit, spline_int
 implicit none
 private
-public :: interpolate_sparse
+public :: interpolate_sparse, sparse_record
 
 contains
 
@@ -36,8 +36,7 @@ recursive subroutine accumulate(dimension, weight)
 integer, intent(in) :: dimension
 real(dp), intent(in) :: weight
 real(dp) :: spectrum(npix)
-real(dp), allocatable :: pixel_row(:)
-integer :: i, record, ios, pixel
+integer :: i, record
 if (.not.valid) return
 if (dimension <= ndim) then
     do i=1,counts(dimension)
@@ -52,44 +51,55 @@ else
         valid = .false.
         return
     endif
-    if (quantized_active) then
-        call quantized_spectrum(record,spectrum)
-    else if (f_access == 0) then
-        spectrum = f(:,record)
-    else
-        !$omp critical(sparse_file_read)
-        if (transposed/=0) then
-            allocate(pixel_row(ntot))
-            do pixel=1,npix
-                if (f_format==0) then
-                    read(10,fmtformat,rec=pixel,iostat=ios) pixel_row
-                else
-                    read(10,rec=pixel,iostat=ios) pixel_row
-                endif
-                if (ios/=0) exit
-                spectrum(pixel)=pixel_row(record)
-            enddo
-            deallocate(pixel_row)
-        else if (f_format == 0) then
-            read(10,fmtformat,rec=record,iostat=ios) spectrum
-        else
-            read(10,rec=record,iostat=ios) spectrum
-        endif
-        !$omp end critical(sparse_file_read)
-        if (ios /= 0) call grid_error('Cannot read sparse spectrum record')
-    endif
-    if (.not.all(ieee_is_finite(spectrum))) then
-        valid = .false.
-        return
-    endif
-    ! Zero PCA coefficients can describe a valid mean spectrum.
-    if (npca(1) == 0 .and. all(spectrum == 0._dp)) then
-        valid = .false.
-        return
-    endif
+    call sparse_record(record, spectrum, valid)
+    if (.not.valid) return
     flux = flux+weight*spectrum
 endif
 end subroutine
+end subroutine
+
+subroutine sparse_record(record, spectrum, valid)
+! Read one stored node record (spectrum or PCA coefficients) from any storage.
+! valid is false for nonfinite data and for all-zero uncompressed spectra.
+integer, intent(in) :: record
+real(dp), intent(out) :: spectrum(npix)
+logical, intent(out) :: valid
+real(dp), allocatable :: pixel_row(:)
+integer :: ios, pixel
+valid = .true.
+ios = 0
+if (quantized_active) then
+    call quantized_spectrum(record,spectrum)
+else if (f_access == 0) then
+    spectrum = f(:,record)
+else
+    !$omp critical(sparse_file_read)
+    if (transposed/=0) then
+        allocate(pixel_row(ntot))
+        do pixel=1,npix
+            if (f_format==0) then
+                read(10,fmtformat,rec=pixel,iostat=ios) pixel_row
+            else
+                read(10,rec=pixel,iostat=ios) pixel_row
+            endif
+            if (ios/=0) exit
+            spectrum(pixel)=pixel_row(record)
+        enddo
+        deallocate(pixel_row)
+    else if (f_format == 0) then
+        read(10,fmtformat,rec=record,iostat=ios) spectrum
+    else
+        read(10,rec=record,iostat=ios) spectrum
+    endif
+    !$omp end critical(sparse_file_read)
+    if (ios /= 0) call grid_error('Cannot read sparse spectrum record')
+endif
+if (.not.all(ieee_is_finite(spectrum))) then
+    valid = .false.
+    return
+endif
+! Zero PCA coefficients can describe a valid mean spectrum.
+if (npca(1) == 0 .and. all(spectrum == 0._dp)) valid = .false.
 end subroutine
 
 subroutine axis_weights(d, x, indices, weights, count)

@@ -9,7 +9,7 @@ subroutine	cova(w,lambda_obs,obs,mobs,lsfarr,pf,e,cov)
 !
 
 use booklib, only	: mat_inv
-use share, only		: dp,n_p,ndim,nov,indv,npix,nlambda1,badflux,winter,lambda_syn, &
+use share, only		: dp,n_p,ndim,nov,indv,npix,nlambda1,badflux,winter,lambda_syn,inter, &
                                     mlsf,nlsf
                                     
 use grid_geometry
@@ -115,6 +115,9 @@ do d=1,nov
     x=axis_values(1,axis)+pf(axis)*span
     interval=bracket(axis,x)
     h=0.001_dp*(axis_values(interval+1,axis)-axis_values(interval,axis))/span
+    ! RBF models are smooth between nodes, and irregular node tables can have
+    ! nearly coincident axis values: use a fixed step in normalized units.
+    if (inter == 5) h=1.e-3_dp
     if (pf(axis)<h .or. pf(axis)>1._dp-h) return
     p=pf
     p(axis)=pf(axis)-h

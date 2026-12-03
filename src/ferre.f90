@@ -5,6 +5,7 @@ use share
 use timer
 use grid_geometry
 use quantized_grid, only: quantized_active, reset_quantized
+use rbf_interpolation, only: rbf_setup, rbf_reset
 use, intrinsic :: ieee_arithmetic
 implicit none
 integer :: previous_access=-1, previous_format=-1
@@ -159,6 +160,7 @@ if (f_access == 1 .and. .not.quantized_active) samesynth=.false.
 if (.not. samesynth) then
   call start_timer
   npca(:)=0					!reset all elements of npca to 0
+  call rbf_reset()				!forget RBF weights from a previous grid
   call read_f					!load synth grid (find out ndim,npix)
   call ellapsed_time(etime)
   write(*,*)'Done reading!'
@@ -166,6 +168,9 @@ if (.not. samesynth) then
   previous_access=f_access
   previous_format=f_format
 endif
+
+if (inter == 5 .and. .not.sparse_active) &
+    call grid_error('INTER=5 (RBF) requires a library with a NODEFILE coordinate table')
 
 !check for consistency between inter and n_p
 !inter<min(n_p)
@@ -197,13 +202,14 @@ if (winter > 0) then
 endif
 
 if (sparse_active) then
-    if (inter>4) call grid_error('INTER must be between -1 and 4')
+    if (inter>5) call grid_error('INTER must be between -1 and 5')
     do i=1,ndim
         if (nov > 0 .and. n_p(i)==1 .and. any(indv(1:nov)==i)) &
             call grid_error('A singleton axis cannot be free')
-        if (n_p(i)>1 .and. inter>=2 .and. n_p(i)<min(inter+1,4)) &
+        if (n_p(i)>1 .and. inter>=2 .and. inter<=4 .and. n_p(i)<min(inter+1,4)) &
             call grid_error('Too few axis coordinates for interpolation order')
     enddo
+    if (inter == 5) call rbf_setup()
 endif
 call getee				       !load ee(ndim,2**ndim/3**ndim) 
 

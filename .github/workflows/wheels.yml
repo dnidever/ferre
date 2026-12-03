@@ -113,6 +113,7 @@ jobs:
           python "$GITHUB_WORKSPACE/tests/test_apogee_sparse.py"
           python -m pip install numpy f90nml
           python "$GITHUB_WORKSPACE/tests/test_quantized.py" -v
+          python "$GITHUB_WORKSPACE/tests/test_rbf.py" -v
 
   python38-source:
     runs-on: ubuntu-22.04
