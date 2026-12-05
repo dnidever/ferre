@@ -17,6 +17,7 @@ use share, only: dp,ndim,npix,inter,nfilter,nlambda1,lambda_syn,winter, &
                                     
 use grid_geometry, only: sparse_active
 use sparse_interpolation, only: interpolate_sparse
+use rbf_interpolation, only: interpolate_rbf
 implicit none
 
 !input/output 
@@ -44,7 +45,11 @@ if (minval(p)<0._dp .or. maxval(p)>1._dp .or. &
 endif	
 
 if (sparse_active) then
-    call interpolate_sparse(p,sflux,valid)
+    if (inter == 5) then
+        call interpolate_rbf(p,sflux,valid)
+    else
+        call interpolate_sparse(p,sflux,valid)
+    endif
     if (.not.valid) then
         flux = badflux
         return

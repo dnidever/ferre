@@ -27,6 +27,8 @@ namelist / lista / pcaproject,pcachi,lsf,nlsf
 namelist / lista / cont,ncont,obscont,rejectcont
 namelist / lista / ext_chain_filename,ext_gr_filename
 namelist / lista / chain_num, gen_num, burnin_limit,fprint
+namelist / lista / rbf_kernel,rbf_epsilon,rbf_smooth,rbf_degree,rbf_neighbors
+namelist / lista / rbf_scale,rbf_maxdist
 
 
 indini(1:maxndim)=-10

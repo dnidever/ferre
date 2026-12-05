@@ -19,3 +19,6 @@ include tests/test_build_support.py
 
 include docs/quantized-grids.rst
 include tests/test_quantized.py
+
+include docs/rbf-interpolation.rst
+include tests/test_rbf.py

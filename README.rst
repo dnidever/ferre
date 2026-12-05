@@ -77,6 +77,18 @@ The first row in models.txt is a valid interpolated spectrum. The second row
 contains NaN values because a required corner is unavailable.
 
 
+Radial basis function interpolation
+-----------------------------------
+
+INTER=5 interpolates with radial basis functions over the nodes of a NODEFILE
+library, so the grid can be fully irregular (scattered nodes such as a Sobol
+design). All of FERRE's optimization, continuum, LSF and error machinery
+work unchanged. Kernel, polynomial degree, smoothing, axis scaling, a local
+nearest-neighbor mode and a maximum distance to the nearest node are set in
+the control namelist (RBF_KERNEL, RBF_DEGREE, RBF_SMOOTH, RBF_EPSILON,
+RBF_SCALE, RBF_NEIGHBORS, RBF_MAXDIST). See docs/rbf-interpolation.rst.
+
+
 Performance
 -----------
 
